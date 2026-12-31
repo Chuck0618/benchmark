@@ -1,0 +1,13 @@
+workload,package,backend,ms,checksum,trials,note
+big_gf2x_mul_m132_off,NTL.jl,GF2X,0.434068,0aa807f7d735b74d,5,carry-less mul 132 bits; ms=rep total (3000 muls); median of 5; C backend off
+big_gf2x_mul_m132_on,NTL.jl,GF2X,0.417427,0aa807f7d735b74d,5,carry-less mul 132 bits; ms=rep total (3000 muls); median of 5; C backend on
+big_gf2x_mul_m512_off,NTL.jl,GF2X,1.353859,b9a0767291274599,5,carry-less mul 512 bits; ms=rep total (3000 muls); median of 5; C backend off
+big_gf2x_mul_m512_on,NTL.jl,GF2X,1.336096,b9a0767291274599,5,carry-less mul 512 bits; ms=rep total (3000 muls); median of 5; C backend on
+big_gf2x_mul_m1024_off,NTL.jl,GF2X,4.8011729999999995,c48babbfab8f60ba,5,carry-less mul 1024 bits; ms=rep total (3000 muls); median of 5; C backend off
+big_gf2x_mul_m1024_on,NTL.jl,GF2X,2.756138,c48babbfab8f60ba,5,carry-less mul 1024 bits; ms=rep total (3000 muls); median of 5; C backend on
+big_gf2x_mul_m4096_off,NTL.jl,GF2X,9.379582,5aaad4d45278855c,5,carry-less mul 4096 bits; ms=rep total (300 muls); median of 5; C backend off
+big_gf2x_mul_m4096_on,NTL.jl,GF2X,4.350995,5aaad4d45278855c,5,carry-less mul 4096 bits; ms=rep total (300 muls); median of 5; C backend on
+big_gf2x_mul_m8192_off,NTL.jl,GF2X,35.93432,881bec5e3fcd0a7e,5,carry-less mul 8192 bits; ms=rep total (300 muls); median of 5; C backend off
+big_gf2x_mul_m8192_on,NTL.jl,GF2X,10.400711999999999,881bec5e3fcd0a7e,5,carry-less mul 8192 bits; ms=rep total (300 muls); median of 5; C backend on
+big_gf2x_mul_m16384_off,NTL.jl,GF2X,132.268639,2a7faedebc099719,5,carry-less mul 16384 bits; ms=rep total (300 muls); median of 5; C backend off
+big_gf2x_mul_m16384_on,NTL.jl,GF2X,35.529286,2a7faedebc099719,5,carry-less mul 16384 bits; ms=rep total (300 muls); median of 5; C backend on

@@ -1,3 +1,4 @@
-# 编译产物(由 run_gf2m.sh 生成)
+# 编译产物(由 run_gf2m.sh / run_big_gf2x.sh 生成)
 gf2m_benchmark_cpp
+big_gf2x_mul_cpp
 *.o
