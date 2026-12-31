@@ -38,10 +38,16 @@ NTL_JL=/path/to/ntl.jl bash run_gf2m.sh   # NTL_JL = 含 NTL.jl 的 Julia 项目
 
 | 负载 | Julia/C++ |
 |---|---|
-| 扩域乘加(主负载) | ~6.8× |
-| Frobenius 幂 x^{2^12} | ~7.5× |
-| GF2X 无进位乘 | ~3× |
-| GF2X 模约化 | ~2× |
+| 扩域乘加(主负载) | ~6.1× |
+| Frobenius 幂 x^{2^12} | ~4.5× |
+| GF2X 无进位乘 | ~1.3× |
+| GF2X 模约化 | ~1.9× |
 | 扩域求逆 | ~62×(XGCD;Itoh–Tsujii 需每域预计算,未做) |
+
+> **PCLMULQDQ 硬件乘(ntl.jl 第 8 轮)**:`_clmul64` 与 ModPoly{GF2} 乘改用 `Base.llvmcall` 调
+> `llvm.x86.pclmulqdq` 内蕴函数(由 Julia 编译器编译,不链接外部库,仍是纯 Julia;非 x86 自动回退)。
+> GF2X 无进位乘 3×→1.3×,扩域乘 2.4×,Frobenius 幂 7.5×→4.5×。扩域乘加的乘积约化(rem)占 MulMod ~63%,
+> 经实测标量 `_divrem_buffers` 对 deg=132 已近最优(GF2X limb 路由/位掩码 packed 反而慢 3–5×,转换+扫描开销
+> 在此次数下不划算),故 muladd 整体改善 ~11%。
 
 详见 `gf2m-comparison-table.md` 与 ntl.jl 仓 `benchmark/gf2m-comparison.md`。
