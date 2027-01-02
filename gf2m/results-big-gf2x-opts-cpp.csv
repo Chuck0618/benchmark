@@ -1,0 +1,7 @@
+workload,package,backend,ms,checksum,trials,note
+big_gf2x_mul_m132,C++ NTL,GF2X,0.25377200,0aa807f7d735b74d,3000,carry-less mul 132 bits; ms=rep total (3000 muls); median of 5
+big_gf2x_mul_m512,C++ NTL,GF2X,0.75805900,b9a0767291274599,3000,carry-less mul 512 bits; ms=rep total (3000 muls); median of 5
+big_gf2x_mul_m1024,C++ NTL,GF2X,2.28454800,c48babbfab8f60ba,3000,carry-less mul 1024 bits; ms=rep total (3000 muls); median of 5
+big_gf2x_mul_m4096,C++ NTL,GF2X,2.02690800,5aaad4d45278855c,300,carry-less mul 4096 bits; ms=rep total (300 muls); median of 5
+big_gf2x_mul_m8192,C++ NTL,GF2X,5.75314700,881bec5e3fcd0a7e,300,carry-less mul 8192 bits; ms=rep total (300 muls); median of 5
+big_gf2x_mul_m16384,C++ NTL,GF2X,16.88545600,2a7faedebc099719,300,carry-less mul 16384 bits; ms=rep total (300 muls); median of 5

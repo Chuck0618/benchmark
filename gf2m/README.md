@@ -20,6 +20,11 @@
 | `big_gf2x_mul.cpp` / `big_gf2x_mul.jl` | 大次数 GF2X 乘基准:C++ NTL vs NTL.jl(C 后端关/开),132..16384 bit |
 | `compare_big_gf2x.py` / `run_big_gf2x.sh` | 大次数基准的对比与一键运行 |
 | `big-gf2x-table.md` / `results-big-gf2x-*.csv` | 大次数基准结果 |
+| `gf2m_opts_benchmark.jl` | 7 个纯 Julia 优化开关的效果基准(13 config 交错计时) |
+| `big_gf2x_opts_benchmark.jl` | 大次数 GF2X 的 VPCLMUL/Karatsuba/limb 开关扫描(5 config) |
+| `compare_gf2m_opts.py` / `run_gf2m_opts.sh` | 开关基准的对比与一键运行 |
+| `gf2m-opts-table.md` / `big-gf2x-opts-table.md` | 开关基准结果表 |
+| `results-gf2m-opts-*.csv` / `results-big-gf2x-opts-*.csv` | 开关基准原始结果 |
 
 ## 运行
 
@@ -79,3 +84,38 @@ NTL_JL=/path/to/ntl.jl bash run_big_gf2x.sh   # 依赖 libgf2x("on" 行)
 本机构建(3.0.0)仅导出 `gf2x_mul` 族,故 C 后端只覆盖乘法。详见 ntl.jl 仓 README "Optional C backend"。
 
 详见 `gf2m-comparison-table.md`、`big-gf2x-table.md` 与 ntl.jl 仓 `benchmark/gf2m-comparison.md`。
+
+## 7 个纯 Julia 优化开关的效果基准(*_opts)
+
+ntl.jl 新增 7 个**默认关**的纯 Julia 加速开关(`FROBENIUS_SQUARING` / `ITOH_TSUJII_INV` /
+`BARRETT_REDUCTION` / `LIMB_EXTENSION_REP` / `VPCLMUL` / `KARATSUBA_CLMUL` / `SMALL_FIELD_TABLES`,
+详见 ntl.jl 仓 README "Optional pure-Julia finite-field acceleration switches")。本目录用
+`run_gf2m_opts.sh` 量化每个开关的收益:
+
+```bash
+NTL_JL=/path/to/ntl.jl bash run_gf2m_opts.sh
+```
+
+- **交错计时**:同一负载的 13 个 config(off + 7 单开关 + limb/barrett 组合 + all)在每轮**轮换顺序**
+  交错计时、取单次中位,以消除 CPU 频率/顺序漂移(否则先跑的 config 会因频率爬升显得虚快)。
+- **checksum 全一致**:所有 config 与 off 及 C++ 基线逐位一致。
+- **建表成本不计入**:Frobenius/Barrett/Itoh–Tsujii 结构在首次使用且越过阈值(64 次平方 / 8 次求逆)后
+  惰性构建,小域表首次使用即构建;基准数字**不含**这一一次性成本。
+
+结果摘要(相对 off 的加速比;完整表见 `gf2m-opts-table.md`、`big-gf2x-opts-table.md`):
+
+| 负载 | 最佳单开关 | all | all/C++ |
+|---|---|---|---|
+| GF(2⁶) 乘加 | limb 2.34× | 5.59× | 0.40× |
+| GF(2⁶) 求逆 | small-tables 283× | 749× | 0.11× |
+| GF(2⁶⁶) 乘加 | barrett 4.89× | 10.72× | 0.45× |
+| GF(2⁶⁶) 求逆 | itoh–tsujii 5.71× | 28.35× | 1.74× |
+| GF(2¹³²) 乘加 | barrett 5.99× | 32.54× | 0.18× |
+| GF(2¹³²) 求逆 | itoh–tsujii 4.86× | 41.27× | 1.37× |
+| GF(2¹³²) Frobenius 幂 | frobenius 3.52× | 8.52× | 0.50× |
+
+诚实的负面/边界结果:① `VPCLMUL`/`KARATSUBA_CLMUL` 针对 3-limb(≥129 bit)操作数,在小 GF2X(6/66 bit)
+上反而慢 0.82–0.91×;② `BARRETT_REDUCTION` 单独开启会让 GF(2⁶) 的 `pow2` 慢 0.64×(小 m 下平方-乘路径
+的表示转换开销),需配合 limb 表示或 m ≥ 66 才稳赚;③ m=66/132 求逆虽相对 off 大幅加速,仍比 C++ NTL 慢
+~1.4–1.7×。大次数 GF2X(≥132 bit)上 `VPCLMUL`/`Karatsuba` 相对 off 提速 1.46–1.87×,132–1024 bit 已接近
+C++(1.02–1.09×),4096–16384 bit 仍落后 2.6–4.5×(该区间建议用 C 后端)。
